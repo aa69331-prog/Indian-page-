@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <title>Indian Page</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    body{font-family:'Poppins',sans-serif;background:#f0f2f5;color:#1c1e21;overscroll-behavior:none}
+    input,textarea,select,button{font-family:'Poppins',sans-serif}
+    input::placeholder,textarea::placeholder{color:#bcc0c4}
+    ::-webkit-scrollbar{width:6px}
+    ::-webkit-scrollbar-thumb{background:#ccc;border-radius:4px}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes toastIn{from{transform:translateX(100px);opacity:0}to{transform:translateX(0);opacity:1}}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+    .post-card{animation:fadeIn 0.3s ease}
+    button{cursor:pointer}
+    button:active{transform:scale(0.97)}
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const{useState,useEffect,useRef,useCallback}=React;
+
+const SB_URL="https://gkwntqchtgbjfdbbmouk.supabase.co";
+const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdrd250cWNodGdiamZkYmJtb3VrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkwNDUzMjcsImV4cCI6MjA5NDYyMTMyN30.ulo3GWoRdfz4P1LDXibuu-vp0yJgtzkqkoCdkt5s3hQ";
+const{createClient}=supabase;
+const db=createClient(SB_URL,SB_KEY);
+
+const LANGS={
+  en:{name:"Indian Page",tagline:"Connect with India",login:"Log In",register:"Sign Up",logout:"Log Out",email:"Email",pass:"Password",uname:"Username",fname:"Full Name",phone:"Mobile Number",loginBtn:"Log In",regBtn:"Create Account",home:"Home",friends:"Friends",profile:"Profile",notif:"Notifications",menu:"Menu",mind:"What's on your mind?",post:"Post",like:"Like",comment:"Comment",share:"Share",follow:"Follow",following:"Following",followers:"Followers",posts:"Posts",loading:"Loading...",welcome:"Welcome!",noPosts:"No posts yet. Be the first!",search:"Search Indian Page",writeComment:"Write a comment...",bio:"Bio",editProfile:"Edit Profile",save:"Save",cancel:"Cancel"},
+  hi:{name:"इंडियन पेज",tagline:"भारत से जुड़ें",login:"लॉगिन",register:"साइन अप",logout:"लॉगआउट",email:"ईमेल",pass:"पासवर्ड",uname:"यूज़रनेम",fname:"पूरा नाम",phone:"मोबाइल नंबर",loginBtn:"लॉगिन करें",regBtn:"अकाउंट बनाएं",home:"होम",friends:"दोस्त",profile:"प्रोफ़ाइल",notif:"सूचनाएं",menu:"मेनू",mind:"आप क्या सोच रहे हैं?",post:"पोस्ट",like:"लाइक",comment:"कमेंट",share:"शेयर",follow:"फ़ॉलो",following:"फ़ॉलोइंग",followers:"फ़ॉलोअर्स",posts:"पोस्ट",loading:"लोड हो रहा है...",welcome:"स्वागत!",noPosts:"अभी कोई पोस्ट नहीं।",search:"इंडियन पेज खोजें",writeComment:"कमेंट लिखें...",bio:"बायो",editProfile:"प्रोफ़ाइल एडिट करें",save:"सेव",cancel:"रद्द करें"},
+  bn:{name:"ইন্ডিয়ান পেজ",tagline:"ভারতের সাথে যুক্ত হও",login:"লগ ইন",register:"সাইন আপ",logout:"লগ আউট",email:"ইমেইল",pass:"পাসওয়ার্ড",uname:"ইউজারনেম",fname:"পুরো নাম",phone:"মোবাইল নম্বর",loginBtn:"লগ ইন করুন",regBtn:"অ্যাকাউন্ট তৈরি করুন",home:"হোম",friends:"বন্ধু",profile:"প্রোফাইল",notif:"বিজ্ঞপ্তি",menu:"মেনু",mind:"আপনার মনে কী আছে?",post:"পোস্ট",like:"লাইক",comment:"মন্তব্য",share:"শেয়ার",follow:"ফলো",following:"ফলোয়িং",followers:"ফলোয়ার",posts:"পোস্ট",loading:"লোড হচ্ছে...",welcome:"স্বাগতম!",noPosts:"এখনো কোনো পোস্ট নেই।",search:"ইন্ডিয়ান পেজ খুঁজুন",writeComment:"মন্তব্য লিখুন...",bio:"বায়ো",editProfile:"প্রোফাইল এডিট করুন",save:"সেভ",cancel:"বাতিল"},
+  ta:{name:"இந்தியன் பேஜ்",tagline:"இந்தியாவுடன் இணை",login:"உள்நுழை",register:"பதிவு செய்",logout:"வெளியேறு",email:"மின்னஞ்சல்",pass:"கடவுச்சொல்",uname:"பயனர்பெயர்",fname:"முழு பெயர்",phone:"மொபைல் எண்",loginBtn:"உள்நுழைக",regBtn:"கணக்கு உருவாக்கு",home:"முகப்பு",friends:"நண்பர்கள்",profile:"சுயவிவரம்",notif:"அறிவிப்புகள்",menu:"மெனு",mind:"என்ன நினைக்கிறீர்கள்?",post:"பதிவிடு",like:"லைக்",comment:"கருத்து",share:"பகிர்",follow:"பின்தொடர்",following:"பின்தொடர்கிறது",followers:"பின்தொடர்பவர்கள்",posts:"பதிவுகள்",loading:"ஏற்றுகிறது...",welcome:"வரவேற்கிறோம்!",noPosts:"இன்னும் பதிவுகள் இல்லை.",search:"தேடுக",writeComment:"கருத்து எழுதுக...",bio:"அறிமுகம்",editProfile:"சுயவிவரம் திருத்து",save:"சேமி",cancel:"ரத்து"},
+};
+
+const AVATARCOLORS=["#1877f2","#e41e3f","#16a34a","#f59e0b","#8b5cf6","#ec4899","#06b6d4","#f97316"];
+
+function Logo({size=36}){
+  const s=size,cx=s/2,cy=s/2,r=s*0.36;
+  return(
+    <svg width={s} height={s} viewBox={`0 0 ${s} ${s}`} style={{flexShrink:0,borderRadius:s*0.2}}>
+      <defs>
+        <radialGradient id="logog" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stopColor="#4ade80"/>
+          <stop offset="50%" stopColor="#16a34a"/>
+          <stop offset="100%" stopColor="#14532d"/>
+        </radialGradient>
+      </defs>
+      <rect width={s} height={s} rx={s*0.2} fill="url(#logog)"/>
+      {[0,36,72,108,144,180,216,252,288,324].map((a,i)=>{
+        const rad=(a*Math.PI)/180;
+        const px=cx+r*0.5*Math.cos(rad),py=cy+r*0.5*Math.sin(rad);
+        return<ellipse key={i} cx={px} cy={py} rx={s*0.07} ry={s*0.14} fill="rgba(255,255,255,0.18)" transform={`rotate(${a},${px},${py})`}/>;
+      })}
+      <circle cx={cx} cy={cy} r={s*0.16} fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.25)" strokeWidth="0.8"/>
+      <text x={cx} y={cy+s*0.09} textAnchor="middle" fontSize={s*0.26} fontWeight="900" fontFamily="Poppins,sans-serif" fill="white" letterSpacing="-0.5">IP</text>
+    </svg>
+  );
+}
+
+function Av({name="?",color="#16a34a",size=40,online=false}){
+  return(
+    <div style={{position:"relative",flexShrink:0}}>
+      <div style={{width:size,height:size,borderRadius:"50%",background:color,display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontWeight:700,fontSize:size*0.38,border:"2px solid #fff",boxShadow:"0 1px 4px rgba(0,0,0,0.15)"}}>
+        {(name||"?").charAt(0).toUpperCase()}
+      </div>
+      {online&&<div style={{position:"absolute",bottom:1,right:1,width:size*0.25,height:size*0.25,borderRadius:"50%",background:"#44b700",border:"1.5px solid #fff"}}/>}
+    </div>
+  );
+}
+
+function Toast({msg,type}){
+  if(!msg)return null;
+  const bg=type==="error"?"#e41e3f":type==="success"?"#16a34a":"#1877f2";
+  return<div style={{position:"fixed",top:16,right:16,zIndex:9999,background:bg,color:"#fff",padding:"12px 18px",borderRadius:12,fontWeight:600,fontSize:14,boxShadow:"0 4px 20px rgba(0,0,0,0.25)",animation:"toastIn 0.3s ease",maxWidth:280}}>{msg}</div>;
+}
+
+function Spinner(){
+  return<div style={{width:20,height:20,border:"2px solid rgba(255,255,255,0.3)",borderTop:"2px solid #fff",borderRadius:"50%",animation:"spin 0.8s linear infinite"}}/>;
+}
+
+function Inp({label,value,onChange,type="text",placeholder,icon}){
+  const[f,setF]=useState(false);
+  return(
+    <div style={{marginBottom:12}}>
+      {label&&<label style={{display:"block",fontSize:12,color:"#65676b",marginBottom:5,fontWeight:600}}>{label}</label>}
+      <div style={{position:"relative"}}>
+        {icon&&<span style={{position:"absolute",left:12,top:"50%",transform:"translateY(-50%)",fontSize:16}}>{icon}</span>}
+        <input type={type} value={value} placeholder={placeholder} onChange={e=>onChange(e.target.value)}
+          onFocus={()=>setF(true)} onBlur={()=>setF(false)}
+          style={{width:"100%",padding:icon?"11px 14px 11px 38px":"11px 14px",borderRadius:8,background:"#f0f2f5",border:`1.5px solid ${f?"#1877f2":"transparent"}`,color:"#1c1e21",fontSize:15,outline:"none",transition:"border 0.2s"}}/>
+      </div>
+    </div>
+  );
+}
+
+// ══════════════════════════════
+// MAIN APP
+// ══════════════════════════════
+function App(){
+  const[lang,setLang]=useState("en");
+  const[fs,setFs]=useState(15);
+  const[screen,setScreen]=useState("auth");
+  const[tab,setTab]=useState("home");
+  const[mode,setMode]=useState("login");
+  const[user,setUser]=useState(null);
+  const[profile,setProfile]=useState(null);
+  const[posts,setPosts]=useState([]);
+  const[liked,setLiked]=useState(new Set());
+  const[toast,setToast]=useState({msg:"",type:"info"});
+  const[loading,setLoading]=useState(false);
+  const[newPost,setNewPost]=useState("");
+  const[posting,setPosting]=useState(false);
+  const[showCom,setShowCom]=useState({});
+  const[comText,setComText]=useState({});
+  const[comments,setComments]=useState({});
+  const[searchQ,setSearchQ]=useState("");
+  const[searchR,setSearchR]=useState([]);
+  const[editMode,setEditMode]=useState(false);
+  const[editBio,setEditBio]=useState("");
+  const[editName,setEditName]=useState("");
+
+  // auth fields
+  const[email,setEmail]=useState("");
+  const[pass,setPass]=useState("");
+  const[uname,setUname]=useState("");
+  const[fname,setFname]=useState("");
+  const[phone,setPhone]=useState("");
+
+  const t=LANGS[lang]||LANGS.en;
+
+  const toast_=useCallback((msg,type="info")=>{
+    setToast({msg,type});
+    setTimeout(()=>setToast({msg:"",type:"info"}),3000);
+  },[]);
+
+  useEffect(()=>{
+    db.auth.getSession().then(({data:{session}})=>{
+      if(session?.user){setUser(session.user);fetchProfile(session.user.id);}
+    });
+    const{data:{subscription}}=db.auth.onAuthStateChange((_,session)=>{
+      if(session?.user){setUser(session.user);fetchProfile(session.user.id);}
+      else{setUser(null);setProfile(null);setScreen("auth");}
+    });
+    return()=>subscription.unsubscribe();
+  },[]);
+
+  const fetchProfile=async(uid)=>{
+    const{data}=await db.from("profiles").select("*").eq("id",uid).single();
+    if(data){setProfile(data);setScreen("home");fetchPosts();}
+    else{setScreen("home");fetchPosts();}
+  };
+
+  const fetchPosts=async()=>{
+    const{data}=await db.from("posts")
+      .select("*,profiles(id,username,full_name,avatar_color,verified)")
+      .order("created_at",{ascending:false}).limit(50);
+    if(data)setPosts(data);
+  };
+
+  const fetchComments=async(pid)=>{
+    const{data}=await db.from("comments")
+      .select("*,profiles(username,full_name,avatar_color)")
+      .eq("post_id",pid).order("created_at",{ascending:true});
+    setComments(c=>({...c,[pid]:data||[]}));
+  };
+
+  // ── AUTH ──
+  const doAuth=async()=>{
+    if(!email||!pass)return toast_("Please fill all fields","error");
+    setLoading(true);
+    try{
+      if(mode==="register"){
+        if(!uname||!fname)return toast_("Please fill all fields","error");
+        if(phone&&!/^[6-9]\d{9}$/.test(phone))return toast_("Enter valid 10-digit Indian mobile","error");
+        const{data,error}=await db.auth.signUp({email,password:pass});
+        if(error)throw error;
+        if(data.user){
+          const color=AVATARCOLORS[Math.floor(Math.random()*AVATARCOLORS.length)];
+          const{error:pe}=await db.from("profiles").insert({
+            id:data.user.id,
+            username:uname.toLowerCase().replace(/[^a-z0-9_]/g,"_"),
+            full_name:fname,phone:phone||"",
+            avatar_color:color,verified:false,bio:""
+          });
+          if(pe)toast_("Account created! Profile setup pending.","info");
+          else toast_(t.welcome+" 🎉","success");
+        }
+      }else{
+        const{error}=await db.auth.signInWithPassword({email,password:pass});
+        if(error)throw error;
+        toast_(t.welcome,"success");
+      }
+    }catch(e){toast_(e.message,"error");}
+    finally{setLoading(false);}
+  };
+
+  const doPost=async()=>{
+    if(!newPost.trim()||!user)return;
+    
+    setPosting(true);
+    const{error}=await db.from("posts").insert({user_id:user.id,content:newPost.trim()});
+    if(error)toast_("Failed to post: "+error.message,"error");
+    else{setNewPost("");toast_("Posted! ✅","success");fetchPosts();}
+    setPosting(false);
+  };
+
+  const doLike=async(pid)=>{
+    if(!user)return;
+    const isLiked=liked.has(pid);
+    const next=new Set(liked);
+    if(isLiked){
+      next.delete(pid);
+      await db.from("likes").delete().eq("user_id",user.id).eq("post_id",pid);
+    }else{
+      next.add(pid);
+      await db.from("likes").insert({user_id:user.id,post_id:pid});
+    }
+    setLiked(next);fetchPosts();
+  };
+
+  const doComment=async(pid)=>{
+    const txt=comText[pid];
+    if(!txt?.trim()||!user)return;
+    const{error}=await db.from("comments").insert({user_id:user.id,post_id:pid,content:txt.trim()});
+    if(!error){
+      setComText(c=>({...c,[pid]:""}));
+      fetchComments(pid);fetchPosts();
+    }
+  };
+
+  const toggleCom=(pid)=>{
+    const next=!showCom[pid];
+    setShowCom(s=>({...s,[pid]:next}));
+    if(next)fetchComments(pid);
+  };
+
+  const doSearch=async(q)=>{
+    setSearchQ(q);
+    if(!q.trim())return setSearchR([]);
+    const{data}=await db.from("profiles").select("*")
+      .or(`username.ilike.*${q}*,full_name.ilike.*${q}*`).limit(15);
+    setSearchR(data||[]);
+  };
+
+  const saveProfile=async()=>{
+    if(!user)return;
+    const{error}=await db.from("profiles").update({full_name:editName,bio:editBio}).eq("id",user.id);
+    if(!error){setProfile(p=>({...p,full_name:editName,bio:editBio}));setEditMode(false);toast_("Profile updated!","success");}
+    else toast_("Update failed","error");
+  };
+
+  const doLogout=async()=>{await db.auth.signOut();toast_("Logged out","info");};
+
+  // ══════════════════════════════
+  // AUTH SCREEN
+  // ══════════════════════════════
+  if(screen==="auth")return(
+    <div style={{minHeight:"100vh",background:"linear-gradient(160deg,#e8f5e9 0%,#f0f7f0 40%,#fff 100%)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:16}}>
+      <Toast msg={toast.msg} type={toast.type}/>
+
+      {/* Lang + Font */}
+      <div style={{display:"flex",gap:6,marginBottom:20,flexWrap:"wrap",justifyContent:"center",alignItems:"center"}}>
+        {Object.keys(LANGS).map(l=>(
+          <button key={l} onClick={()=>setLang(l)} style={{padding:"4px 14px",borderRadius:20,border:"none",fontSize:12,background:lang===l?"#16a34a":"rgba(0,0,0,0.07)",color:lang===l?"#fff":"#65676b",fontWeight:600,transition:"all 0.2s"}}>{l.toUpperCase()}</button>
+        ))}
+        <div style={{display:"flex",alignItems:"center",gap:6,marginLeft:8}}>
+          <span style={{fontSize:11,color:"#65676b",fontWeight:600}}>A</span>
+          <input type="range" min="13" max="20" value={fs} onChange={e=>setFs(Number(e.target.value))} style={{width:70,accentColor:"#16a34a"}}/>
+          <span style={{fontSize:17,color:"#1c1e21",fontWeight:600}}>A</span>
+        </div>
+      </div>
+
+      {/* Logo */}
+      <div style={{textAlign:"center",marginBottom:28}}>
+        <div style={{display:"flex",justifyContent:"center",marginBottom:12,filter:"drop-shadow(0 8px 24px rgba(22,163,74,0.3))"}}>
+          <Logo size={80}/>
+        </div>
+        <h1 style={{fontSize:fs+14,fontWeight:900,color:"#16a34a",letterSpacing:"-1px",margin:0}}>{t.name}</h1>
+        <p style={{color:"#65676b",margin:"4px 0 0",fontSize:fs}}>{t.tagline}</p>
+      </div>
+
+      {/* Card */}
+      <div style={{background:"#fff",borderRadius:16,padding:24,width:"100%",maxWidth:420,boxShadow:"0 4px 32px rgba(0,0,0,0.1)"}}>
+        <div style={{display:"flex",background:"#f0f2f5",borderRadius:10,padding:3,marginBottom:20}}>
+          {["login","register"].map(m=>(
+            <button key={m} onClick={()=>setMode(m)} style={{flex:1,padding:"9px",borderRadius:8,border:"none",fontSize:fs-1,background:mode===m?"#fff":"transparent",color:mode===m?"#1c1e21":"#65676b",fontWeight:mode===m?700:500,boxShadow:mode===m?"0 1px 4px rgba(0,0,0,0.1)":"none",transition:"all 0.2s"}}>
+              {m==="login"?t.login:t.register}
+            </button>
+          ))}
+        </div>
+
+        {mode==="register"&&<>
+          <Inp label={t.fname} value={fname} onChange={setFname} placeholder="Rahul Sharma" icon="👤"/>
+          <Inp label={t.uname} value={uname} onChange={setUname} placeholder="rahul_sharma" icon="@"/>
+          <Inp label={t.phone} value={phone} onChange={setPhone} placeholder="9876543210" type="tel" icon="📱"/>
+        </>}
+        <Inp label={t.email} value={email} onChange={setEmail} placeholder="you@gmail.com" type="email" icon="✉️"/>
+        <Inp label={t.pass} value={pass} onChange={setPass} placeholder="••••••••" type="password" icon="🔒"/>
+
+        <button onClick={doAuth} disabled={loading} style={{width:"100%",padding:"13px",borderRadius:10,border:"none",background:loading?"#ccc":"linear-gradient(135deg,#16a34a,#15803d)",color:"#fff",fontWeight:700,fontSize:fs,marginTop:4,display:"flex",alignItems:"center",justifyContent:"center",gap:8,transition:"all 0.2s",boxShadow:"0 4px 16px rgba(22,163,74,0.3)"}}>
+          {loading?<><Spinner/>{t.loading}</>:mode==="login"?t.loginBtn:t.regBtn}
+        </button>
+        {mode==="login"&&<button onClick={async()=>{
+          if(!email)return toast_("Please enter your email first","error");
+          const{error}=await db.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
+          if(error)toast_(error.message,"error");
+          else toast_("Password reset email sent! Check your inbox ✅","success");
+        }} style={{width:"100%",padding:"10px",borderRadius:10,border:"none",background:"transparent",color:"#16a34a",fontWeight:600,fontSize:fs-1,marginTop:8,textDecoration:"underline"}}>
+          🔑 Forgot Password?
+        </button>}
+
+        <div style={{display:"flex",gap:6,justifyContent:"center",marginTop:16,flexWrap:"wrap"}}>
+          {["🔒 Encrypted","🛡️ 14-Layer Secure","✅ Verified"].map(b=>(
+            <span key={b} style={{fontSize:10,padding:"3px 10px",borderRadius:20,fontWeight:600,background:"#e8f5e9",color:"#16a34a",border:"1px solid #bbf7d0"}}>{b}</span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
+  // ══════════════════════════════
+  // HOME SCREEN
+  // ══════════════════════════════
+  const myPosts=posts.filter(p=>p.user_id===user?.id);
+
+  return(
+    <div style={{minHeight:"100vh",background:"#f0f2f5",fontSize:fs}}>
+      <Toast msg={toast.msg} type={toast.type}/>
+
+      {/* TOP NAV */}
+      <header style={{background:"#fff",borderBottom:"1px solid #e4e6ea",position:"sticky",top:0,zIndex:200,boxShadow:"0 2px 8px rgba(0,0,0,0.06)"}}>
+        <div style={{maxWidth:1000,margin:"0 auto",padding:"0 12px",display:"flex",alignItems:"center",justifyContent:"space-between",height:56}}>
+          {/* Left */}
+          <div style={{display:"flex",alignItems:"center",gap:8}}>
+            <Logo size={36}/>
+            <span style={{fontSize:fs+1,fontWeight:800,color:"#16a34a",letterSpacing:"-0.5px",display:"none"}}>Indian Page</span>
+          </div>
+
+          {/* Search */}
+          <div style={{flex:1,maxWidth:260,margin:"0 10px",position:"relative"}}>
+            <span style={{position:"absolute",left:10,top:"50%",transform:"translateY(-50%)",fontSize:14,color:"#65676b"}}>🔍</span>
+            <input value={searchQ} onChange={e=>doSearch(e.target.value)} placeholder={t.search}
+              style={{width:"100%",padding:"8px 12px 8px 32px",borderRadius:24,background:"#f0f2f5",border:"none",fontSize:13,outline:"none",color:"#1c1e21"}}/>
+          </div>
+
+          {/* Right */}
+          <div style={{display:"flex",alignItems:"center",gap:8}}>
+            <select value={lang} onChange={e=>setLang(e.target.value)} style={{background:"#f0f2f5",border:"none",borderRadius:8,padding:"5px 8px",fontSize:11,color:"#1c1e21",fontWeight:600,cursor:"pointer"}}>
+              {Object.keys(LANGS).map(l=><option key={l} value={l}>{l.toUpperCase()}</option>)}
+            </select>
+            <div style={{display:"flex",alignItems:"center",gap:4}}>
+              <span style={{fontSize:10,color:"#65676b"}}>A</span>
+              <input type="range" min="13" max="20" value={fs} onChange={e=>setFs(Number(e.target.value))} style={{width:50,accentColor:"#16a34a"}}/>
+              <span style={{fontSize:14,color:"#1c1e21",fontWeight:600}}>A</span>
+            </div>
+            <div onClick={()=>setTab("profile")} style={{cursor:"pointer"}}>
+              <Av name={profile?.full_name||user?.email||"U"} color={profile?.avatar_color||"#16a34a"} size={34} online={true}/>
+            </div>
+            <button onClick={doLogout} style={{padding:"6px 12px",borderRadius:8,border:"none",background:"#f0f2f5",color:"#65676b",fontWeight:600,fontSize:12}}>{t.logout}</button>
+          </div>
+        </div>
+
+        {/* Search results dropdown */}
+        {searchQ&&searchR.length>0&&(
+          <div style={{position:"absolute",top:56,left:"50%",transform:"translateX(-50%)",width:"90%",maxWidth:400,background:"#fff",borderRadius:12,boxShadow:"0 8px 32px rgba(0,0,0,0.15)",zIndex:300,maxHeight:300,overflow:"auto"}}>
+            {searchR.map(u=>(
+              <div key={u.id} style={{display:"flex",alignItems:"center",gap:10,padding:"10px 14px",borderBottom:"1px solid #f0f2f5",cursor:"pointer"}} onClick={()=>{setSearchQ("");setSearchR([]);}}>
+                <Av name={u.full_name} color={u.avatar_color||"#16a34a"} size={38}/>
+                <div>
+                  <div style={{fontWeight:600,fontSize:14}}>{u.full_name} {u.verified?"✅":""}</div>
+                  <div style={{color:"#65676b",fontSize:12}}>@{u.username}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </header>
+
+      {/* BOTTOM NAV */}
+      <nav style={{position:"fixed",bottom:0,left:0,right:0,zIndex:200,background:"#fff",borderTop:"1px solid #e4e6ea",display:"flex",height:52,boxShadow:"0 -2px 8px rgba(0,0,0,0.06)"}}>
+        {[
+          {id:"home",icon:"🏠",label:t.home},
+          {id:"friends",icon:"👥",label:t.friends},
+          {id:"profile",icon:"👤",label:t.profile},
+          {id:"notif",icon:"🔔",label:t.notif},
+        ].map(tb=>(
+          <button key={tb.id} onClick={()=>setTab(tb.id)} style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:2,border:"none",background:"transparent",color:tab===tb.id?"#16a34a":"#65676b",fontWeight:tab===tb.id?700:500,fontSize:9,borderTop:tab===tb.id?"2.5px solid #16a34a":"2.5px solid transparent",transition:"all 0.15s"}}>
+            <span style={{fontSize:20}}>{tb.icon}</span>
+            {tb.label}
+          </button>
+        ))}
+      </nav>
+
+      {/* MAIN CONTENT */}
+      <main style={{maxWidth:700,margin:"0 auto",padding:"16px 8px 70px"}}>
+
+        {/* ── HOME TAB ── */}
+        {tab==="home"&&<div>
+
+          {/* Post Creator */}
+          <div style={{background:"#fff",borderRadius:12,padding:"12px 16px",marginBottom:12,boxShadow:"0 1px 4px rgba(0,0,0,0.08)"}}>
+            <div style={{display:"flex",gap:10,alignItems:"center",marginBottom:10}}>
+              <Av name={profile?.full_name||"U"} color={profile?.avatar_color||"#16a34a"} size={40} online/>
+              <div onClick={()=>document.getElementById("postarea").focus()} style={{flex:1,background:"#f0f2f5",borderRadius:24,padding:"10px 16px",color:"#65676b",fontSize:fs,cursor:"text"}}>
+                {newPost||t.mind}
+              </div>
+            </div>
+            <textarea value={newPost} onChange={e=>setNewPost(e.target.value)} placeholder={t.mind}
+              style={{width:"100%",background:"#f0f2f5",border:"none",borderRadius:12,padding:"10px 14px",fontSize:fs,resize:"none",outline:"none",minHeight:72,marginBottom:8,fontFamily:"Poppins,sans-serif",lineHeight:1.5,color:"#1c1e21"}}/>
+            <div style={{borderTop:"1px solid #e4e6ea",paddingTop:10,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+              <div style={{display:"flex",gap:4}}>
+                {[["📷","Photo"],["🎥","Video"],["😊","Feeling"],["📍","Location"]].map(([ic,lb])=>(
+                  <button key={lb} onClick={()=>toast_(`${lb} coming soon!`,"info")} style={{display:"flex",alignItems:"center",gap:4,padding:"6px 10px",borderRadius:8,border:"none",background:"transparent",color:"#65676b",fontSize:12,fontWeight:600}}>
+                    <span style={{fontSize:16}}>{ic}</span>
+                    <span style={{display:"none"}}>{lb}</span>
+                  </button>
+                ))}
+              </div>
+              <button onClick={doPost} disabled={posting||!newPost.trim()} style={{padding:"8px 24px",borderRadius:8,border:"none",background:posting||!newPost.trim()?"#e4e6ea":"linear-gradient(135deg,#16a34a,#15803d)",color:posting||!newPost.trim()?"#65676b":"#fff",fontWeight:700,fontSize:fs-1,transition:"all 0.2s",display:"flex",alignItems:"center",gap:6}}>
+                {posting?<><Spinner/>Posting...</>:t.post}
+              </button>
+            </div>
+          </div>
+
+          {/* Posts */}
+          {posts.length===0&&(
+            <div style={{textAlign:"center",padding:"48px 16px",background:"#fff",borderRadius:12,boxShadow:"0 1px 4px rgba(0,0,0,0.08)"}}>
+              <div style={{fontSize:48,marginBottom:12}}>📝</div>
+              <p style={{color:"#65676b",fontSize:fs}}>{t.noPosts}</p>
+            </div>
+          )}
+
+          {posts.map(post=>(
+            <div key={post.id} className="post-card" style={{background:"#fff",borderRadius:12,marginBottom:10,boxShadow:"0 1px 4px rgba(0,0,0,0.08)",overflow:"hidden"}}>
+              {/* Post header */}
+              <div style={{display:"flex",alignItems:"center",gap:10,padding:"12px 16px"}}>
+                <Av name={post.profiles?.full_name||"U"} color={post.profiles?.avatar_color||"#16a34a"} size={42} online/>
+                <div style={{flex:1}}>
+                  <div style={{display:"flex",alignItems:"center",gap:4}}>
+                    <span style={{fontWeight:700,fontSize:fs}}>{post.profiles?.full_name||"User"}</span>
+                    {post.profiles?.verified&&<span style={{fontSize:13}}>✅</span>}
+                  </div>
+                  <div style={{color:"#65676b",fontSize:11,display:"flex",alignItems:"center",gap:4}}>
+                    <span>@{post.profiles?.username}</span>
+                    <span>•</span>
+                    <span>{new Date(post.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span>
+                    <span>🌐</span>
+                  </div>
+                </div>
+                <button onClick={()=>toast_("Options coming soon!","info")} style={{background:"none",border:"none",color:"#65676b",fontSize:20,padding:"4px 8px",borderRadius:8}}>•••</button>
+              </div>
+
+              {/* Post content */}
+              <div style={{padding:"0 16px 12px",fontSize:fs,lineHeight:1.7,color:"#1c1e21"}}>{post.content}</div>
+
+              {/* Stats */}
+              {(post.likes_count>0||post.comments_count>0)&&(
+                <div style={{display:"flex",justifyContent:"space-between",padding:"8px 16px",borderTop:"1px solid #f0f2f5",borderBottom:"1px solid #f0f2f5",color:"#65676b",fontSize:13}}>
+                  {post.likes_count>0&&<span style={{display:"flex",alignItems:"center",gap:4}}>
+                    <span style={{background:"linear-gradient(135deg,#e41e3f,#f97316)",borderRadius:"50%",width:18,height:18,display:"inline-flex",alignItems:"center",justifyContent:"center",fontSize:10}}>❤️</span>
+                    {post.likes_count+(liked.has(post.id)?1:0)}
+                  </span>}
+                  {post.comments_count>0&&<span onClick={()=>toggleCom(post.id)} style={{cursor:"pointer"}}>{post.comments_count} {t.comment}{post.comments_count>1?"s":""}</span>}
+                </div>
+              )}
+
+              {/* Action buttons */}
+              <div style={{display:"flex",padding:"4px 8px"}}>
+                {[
+                  {icon:liked.has(post.id)?"❤️":"🤍",label:t.like,active:liked.has(post.id),action:()=>doLike(post.id),color:"#e41e3f"},
+                  {icon:"💬",label:t.comment,active:showCom[post.id],action:()=>toggleCom(post.id),color:"#16a34a"},
+                  {icon:"🔄",label:t.share,active:false,action:()=>{navigator.clipboard.writeText(post.content);toast_("Copied!","success");},color:"#1877f2"},
+                ].map(btn=>(
+                  <button key={btn.label} onClick={btn.action} style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",gap:6,padding:"8px 4px",border:"none",background:btn.active?`${btn.color}15`:"transparent",borderRadius:8,color:btn.active?btn.color:"#65676b",fontWeight:600,fontSize:fs-2,transition:"all 0.15s"}}>
+                    <span style={{fontSize:18}}>{btn.icon}</span>{btn.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Comments */}
+              {showCom[post.id]&&(
+                <div style={{borderTop:"1px solid #f0f2f5",padding:"10px 16px",background:"#fafafa"}}>
+                  {(comments[post.id]||[]).map(c=>(
+                    <div key={c.id} style={{display:"flex",gap:8,marginBottom:8}}>
+                      <Av name={c.profiles?.full_name||"U"} color={c.profiles?.avatar_color||"#16a34a"} size={32}/>
+                      <div style={{background:"#fff",borderRadius:12,padding:"6px 12px",flex:1,boxShadow:"0 1px 2px rgba(0,0,0,0.06)"}}>
+                        <span style={{fontSize:12,fontWeight:700,color:"#16a34a"}}>@{c.profiles?.username}</span>
+                        <p style={{margin:"2px 0 0",fontSize:fs-1,color:"#1c1e21",lineHeight:1.5}}>{c.content}</p>
+                      </div>
+                    </div>
+                  ))}
+                  <div style={{display:"flex",gap:8,alignItems:"center",marginTop:8}}>
+                    <Av name={profile?.full_name||"U"} color={profile?.avatar_color||"#16a34a"} size={32}/>
+                    <div style={{flex:1,display:"flex",gap:6}}>
+                      <input value={comText[post.id]||""} placeholder={t.writeComment}
+                        onChange={e=>setComText(c=>({...c,[post.id]:e.target.value}))}
+                        onKeyDown={e=>e.key==="Enter"&&doComment(post.id)}
+                        style={{flex:1,background:"#fff",border:"1px solid #e4e6ea",borderRadius:20,padding:"8px 14px",fontSize:fs-1,outline:"none",color:"#1c1e21"}}/>
+                      <button onClick={()=>doComment(post.id)} style={{padding:"8px 14px",borderRadius:20,border:"none",background:"linear-gradient(135deg,#16a34a,#15803d)",color:"#fff",fontWeight:700,fontSize:12}}>→</button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>}
+
+        {/* ── FRIENDS TAB ── */}
+        {tab==="friends"&&(
+          <div style={{background:"#fff",borderRadius:12,padding:20,boxShadow:"0 1px 4px rgba(0,0,0,0.08)"}}>
+            <h2 style={{fontSize:fs+2,fontWeight:700,marginBottom:16,color:"#1c1e21"}}>👥 {t.friends}</h2>
+            <input value={searchQ} onChange={e=>doSearch(e.target.value)} placeholder="Search people..."
+              style={{width:"100%",padding:"10px 14px",borderRadius:24,background:"#f0f2f5",border:"none",fontSize:fs-1,outline:"none",marginBottom:16,color:"#1c1e21"}}/>
+            {searchR.length>0?searchR.map(u=>(
+              <div key={u.id} style={{display:"flex",alignItems:"center",gap:12,padding:"10px 0",borderBottom:"1px solid #f0f2f5"}}>
+                <Av name={u.full_name} color={u.avatar_color||"#16a34a"} size={48}/>
+                <div style={{flex:1}}>
+                  <div style={{fontWeight:700,fontSize:fs}}>{u.full_name} {u.verified?"✅":""}</div>
+                  <div style={{color:"#65676b",fontSize:12}}>@{u.username}</div>
+                </div>
+                <button onClick={()=>toast_("Follow coming soon!","info")} style={{padding:"7px 16px",borderRadius:8,border:"none",background:"#e8f5e9",color:"#16a34a",fontWeight:700,fontSize:12}}>{t.follow}</button>
+              </div>
+            )):<div style={{textAlign:"center",color:"#65676b",padding:32,fontSize:fs}}>Search for people to connect!</div>}
+          </div>
+        )}
+
+        {/* ── PROFILE TAB ── */}
+        {tab==="profile"&&(
+          <div>
+            {profile?(
+              <>
+                <div style={{background:"#fff",borderRadius:12,overflow:"hidden",marginBottom:12,boxShadow:"0 1px 4px rgba(0,0,0,0.08)"}}>
+                  {/* Cover */}
+                  <div style={{height:120,background:`linear-gradient(135deg,${profile.avatar_color||"#16a34a"},#14532d)`,position:"relative"}}>
+                    <div style={{position:"absolute",bottom:-24,left:16}}>
+                      <Av name={profile.full_name} color={profile.avatar_color||"#16a34a"} size={80}/>
+                    </div>
+                  </div>
+                  <div style={{padding:"32px 16px 16px"}}>
+                    {editMode?(
+                      <div>
+                        <Inp label="Full Name" value={editName} onChange={setEditName}/>
+                        <Inp label="Bio" value={editBio} onChange={setEditBio} placeholder="Tell something about you..."/>
+                        <div style={{display:"flex",gap:8}}>
+                          <button onClick={saveProfile} style={{flex:1,padding:"10px",borderRadius:8,border:"none",background:"linear-gradient(135deg,#16a34a,#15803d)",color:"#fff",fontWeight:700,fontSize:fs-1}}>{t.save}</button>
+                          <button onClick={()=>setEditMode(false)} style={{flex:1,padding:"10px",borderRadius:8,border:"none",background:"#f0f2f5",color:"#65676b",fontWeight:700,fontSize:fs-1}}>{t.cancel}</button>
+                        </div>
+                      </div>
+                    ):(
+                      <>
+                        <h2 style={{fontSize:fs+6,fontWeight:800,margin:"0 0 2px"}}>{profile.full_name} {profile.verified?"✅":""}</h2>
+                        <p style={{color:"#65676b",fontSize:fs-1,margin:"0 0 4px"}}>@{profile.username}</p>
+                        {profile.bio&&<p style={{color:"#1c1e21",fontSize:fs-1,margin:"4px 0 12px",lineHeight:1.5}}>{profile.bio}</p>}
+                        <div style={{display:"flex",gap:24,marginBottom:16}}>
+                          {[[myPosts.length,t.posts],[profile.followers_count||0,t.followers],[profile.following_count||0,t.following]].map(([v,l])=>(
+                            <div key={l} style={{textAlign:"center"}}>
+                              <div style={{fontSize:fs+6,fontWeight:800,color:"#16a34a"}}>{v}</div>
+                              <div style={{fontSize:11,color:"#65676b"}}>{l}</div>
+                            </div>
+                          ))}
+                        </div>
+                        <button onClick={()=>{setEditMode(true);setEditName(profile.full_name);setEditBio(profile.bio||"");}} style={{width:"100%",padding:"10px",borderRadius:8,border:"1.5px solid #e4e6ea",background:"#fff",color:"#1c1e21",fontWeight:600,fontSize:fs-1}}>✏️ {t.editProfile}</button>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                {/* My Posts */}
+                <div style={{background:"#fff",borderRadius:12,padding:16,boxShadow:"0 1px 4px rgba(0,0,0,0.08)"}}>
+                  <h3 style={{fontSize:fs+1,fontWeight:700,marginBottom:12}}>📝 My Posts</h3>
+                  {myPosts.length===0?<p style={{color:"#65676b",fontSize:fs,textAlign:"center",padding:24}}>{t.noPosts}</p>
+                  :myPosts.map(p=>(
+                    <div key={p.id} style={{borderBottom:"1px solid #f0f2f5",paddingBottom:12,marginBottom:12}}>
+                      <p style={{margin:"0 0 6px",fontSize:fs,lineHeight:1.6,color:"#1c1e21"}}>{p.content}</p>
+                      <div style={{display:"flex",gap:12,color:"#65676b",fontSize:12}}>
+                        <span>❤️ {p.likes_count}</span>
+                        <span>💬 {p.comments_count}</span>
+                        <span>{new Date(p.created_at).toLocaleDateString('en-IN')}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            ):(
+              <div style={{background:"#fff",borderRadius:12,padding:40,textAlign:"center",boxShadow:"0 1px 4px rgba(0,0,0,0.08)"}}>
+                <div style={{fontSize:48,marginBottom:12}}>👤</div>
+                <p style={{color:"#65676b",fontSize:fs}}>Profile loading...</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ── NOTIFICATIONS TAB ── */}
+        {tab==="notif"&&(
+          <div style={{background:"#fff",borderRadius:12,padding:24,textAlign:"center",boxShadow:"0 1px 4px rgba(0,0,0,0.08)"}}>
+            <div style={{fontSize:48,marginBottom:12}}>🔔</div>
+            <h3 style={{fontSize:fs+2,fontWeight:700,marginBottom:8}}>Notifications</h3>
+            <p style={{color:"#65676b",fontSize:fs}}>Coming soon! 🚀</p>
+          </div>
+        )}
+
+      </main>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
